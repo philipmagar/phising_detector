@@ -2,18 +2,52 @@
 <html>
 <head>
     <title>Phishing Detector</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #0f172a;
+            color: white;
+            text-align: center;
+            padding: 50px;
+        }
+        input {
+            padding: 10px;
+            width: 300px;
+            border-radius: 8px;
+            border: none;
+        }
+        button {
+            padding: 10px 20px;
+            background: #22c55e;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .result {
+            margin-top: 20px;
+            font-size: 20px;
+        }
+    </style>
 </head>
 <body>
-    <h1>Phishing URL Detector</h1>
+
+    <h1> AI Phishing Detector</h1>
 
     <form method="POST">
         {% csrf_token %}
-        <input type="text" name="url" placeholder="Enter URL" required>
+        <input type="text" name="url" placeholder="Enter URL..." required>
         <button type="submit">Check</button>
     </form>
+   	 {% if result %}
+        <div class="result">
+            Result: <strong>{{ result }}</strong>
+		{% if reasons %} <ul>
+        {% for reason in reasons %}
+            <li>{{ reason }}</li>
+        {% endfor %}</ul>
+	{% endif %}
+        </div>
+   	 {% endif %}
 
-    {% if result %}
-        <h2>Result: {{ result }}</h2>
-    {% endif %}
 </body>
 </html>

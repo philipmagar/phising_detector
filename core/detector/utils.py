@@ -1,5 +1,9 @@
 import tldextract
+import pandas as pd
+import pickle
 
+with open ("detector/model.pkl","rb")as f:
+	model = pickle.load(f)
 def extract_features(url):
     features = {}
 
@@ -36,3 +40,26 @@ def simple_predict(features):
         score += 1
 
     return "Phishing" if score >= 2 else "Safe"
+
+def ml_predict(url):
+    features = extract_features(url)
+    df = pd.DataFrame([features])
+    prediction = model.predict(df)[0]
+
+    result = "Phishing" if prediction == 1 else "Safe"
+    reasons = explain_prediction(features)
+
+    return result, reasons
+def explain_prediction(features):
+    reasons = []
+
+    if features['url_length'] > 75:
+        reasons.append("URL is too long")
+    if features['dot_count'] > 3:
+        reasons.append("Too many dots in URL")
+    if features['suspicious_words'] > 0:
+        reasons.append("Contains suspicious keywords")
+    if features['has_https'] == 0:
+        reasons.append("Not using HTTPS")
+
+    return reasons
