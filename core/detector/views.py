@@ -3,10 +3,11 @@ from .utils import ml_predict
 
 def home(request):
     result = None
+    reasons = []
 
     if request.method == "POST":
         url = request.POST.get("url")
-        result = ml_predict(url)
+        result, reasons = ml_predict(url)
 
     return render(request, "index.html", {
 		"result": result,

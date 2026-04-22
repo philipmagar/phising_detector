@@ -1,9 +1,16 @@
 import tldextract
 import pandas as pd
 import pickle
+import os
 
-with open ("detector/model.pkl","rb")as f:
-	model = pickle.load(f)
+model = None
+model_path = os.path.join(os.path.dirname(__file__), "model.pkl")
+try:
+    with open(model_path, "rb") as f:
+        model = pickle.load(f)
+except FileNotFoundError:
+    print(f"Warning: Model not found at {model_path}. Please run train_model.py first.")
+
 def extract_features(url):
     features = {}
 
@@ -42,6 +49,9 @@ def simple_predict(features):
     return "Phishing" if score >= 2 else "Safe"
 
 def ml_predict(url):
+    if model is None:
+        return "Error", ["Model is not trained. Please run train_model.py first!"]
+
     features = extract_features(url)
     df = pd.DataFrame([features])
     prediction = model.predict(df)[0]
